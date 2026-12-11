@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tìm nhà xe – bản demo</title>
+<meta name="claude:search" content="Bản demo công cụ tìm nhà xe khách gửi hàng từ Đà Lạt: nhập địa chỉ người nhận theo tỉnh cũ, công cụ gợi ý nhà xe đi qua huyện đó, nhà xe có trạm trả hàng hoặc giao tận nơi, rồi tới nhà xe có đi tỉnh đó. Dùng danh sách nhà xe công khai và trạm trả hàng công khai, không có số điện thoại hay ghi chú nội bộ.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: công cụ tra cứu nhanh của sale – gọn, rõ ràng, kết luận trước
+   IDEA: tấm danh bạ nhà xe ở quầy gửi hàng, tra theo địa chỉ khách
+   PICTURE: ô tìm kiếm lớn + kết quả xếp theo mức phù hợp ngay dưới
+   COLOUR and TYPE: xanh lá đậm như bản Đi hàng, hồng cho điểm nhấn; Be Vietnam Pro
+   LAYOUT: một cột 860px, thanh demo trên cùng, ví dụ địa chỉ bấm được */
+:root{color-scheme:light dark;--bg:light-dark(#f5f8f7,#0e1716);--card:light-dark(#fff,#13221f);--ink:light-dark(#14211f,#e6efed);--mute:light-dark(#5b6b68,#9db0ac);
+  --line:light-dark(#dfe7e5,#24403b);--pri:light-dark(#0f5e55,#5cc2b2);--pri2:light-dark(#e3f1ee,#15302c);--rose:light-dark(#c2255c,#f06595);--rose2:light-dark(#fde8ef,#3a1624);
+  --blue:light-dark(#175cd3,#84adff);--blue2:light-dark(#eaf1fd,#172540);--warn:light-dark(#b54708,#fdb022);--warn2:light-dark(#fef0e6,#3a2508)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.demo-bar{background:#fff4d6;color:#7a4b00;font-size:13px;padding:7px 16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.demo-bar a{color:#7a4b00;font-weight:700;border:1px solid #e3b95b;border-radius:6px;padding:3px 9px;text-decoration:none}
+header{background:var(--pri);color:#fff;padding:18px max(5vw,16px)}
+header h1{margin:0;font-size:24px} header p{margin:4px 0 0;opacity:.85;font-size:13.5px}
+main{max-width:860px;margin:0 auto;padding:18px 16px 60px}
+.search{display:flex;gap:8px}
+.search input{flex:1;font-size:16px;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);outline:none}
+.search input:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri2)}
+.search button{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:0 20px;font-weight:700;font-size:15px;cursor:pointer;min-height:48px}
+.ex{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px;font-size:13px;color:var(--mute);align-items:center}
+.ex button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer}
+.ex button:hover{border-color:var(--pri);color:var(--pri)}
+.det{margin:14px 0;font-size:14px;color:var(--mute)}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;margin:2px 4px 2px 0;background:var(--pri2);color:var(--pri);font-weight:600}
+.verdict{border-radius:12px;padding:12px 14px;margin:12px 0;font-weight:600}
+.v-ok{background:var(--pri2);color:var(--pri)} .v-mid{background:var(--blue2);color:var(--blue)} .v-no{background:var(--warn2);color:var(--warn)}
+h2{font-size:15px;margin:20px 0 8px;display:flex;gap:8px;align-items:center}
+h2 .n{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:12px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;border-left:4px solid var(--pri)}
+.card.t2{border-left-color:var(--blue)}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.name{font-weight:700;font-size:16.5px}
+.b{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:5px;margin-left:6px;vertical-align:middle}
+.b-dd{background:var(--pri2);color:var(--pri)} .b-tr{background:var(--rose2);color:var(--rose)} .b-uv{background:var(--warn2);color:var(--warn)}
+.why{font-size:13.5px;margin-top:4px;color:var(--pri)} .card.t2 .why{color:var(--blue)}
+.st{font-size:13px;color:var(--mute);margin-top:6px} .st b{color:var(--ink);font-weight:600}
+.more{font-size:12.5px;color:var(--mute);margin-top:4px}
+.ct{display:flex;flex-direction:column;gap:2px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;color:var(--mute)}
+.rules{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:24px;font-size:14px}
+.rules h3{margin:0 0 6px;font-size:15px} .rules ul{margin:0;padding-left:18px} .rules li{margin:3px 0}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}
+.stats b{color:var(--ink)}
+.empty{text-align:center;color:var(--mute);padding:26px}
+</style>
+</head>
+<body>
+<div class="demo-bar">Bản demo – chỉ gồm nhà xe, trạm trả hàng và số tổng đài công khai; số di động được che bớt, không có ghi chú nội bộ.
+  <a href="index.html">← Giới thiệu dự án</a><a href="app.html">Công cụ Đi hàng →</a></div>
+<header><h1>Tìm nhà xe gửi hàng từ Đà Lạt</h1><p>Sale nhập địa chỉ khách → biết ngay nên nhận đơn và gửi xe nào.</p></header>
+<main>
+  <form class="search" id="f"><input id="q" placeholder="Địa chỉ khách, VD: Phường 14, Quận Gò Vấp, Hồ Chí Minh" autocomplete="off"><button>Tìm</button></form>
+  <div class="ex" id="ex">Thử:</div>
+  <div class="stats" id="stats">Đang tải danh bạ…</div>
+  <div id="out"></div>
+  <div class="rules">
+    <h3>Quy tắc gợi ý</h3>
+    <ul>
+      <li>Chỉ so theo <b>tỉnh cũ</b> (trước sáp nhập 07/2025) – tỉnh mới quá rộng, dễ gợi ý nhầm tuyến.</li>
+      <li><b>Phù hợp nhất</b>: nhà xe đi qua đúng quận/huyện của khách, có trạm trả hàng ở đó, hoặc giao tận nơi khu vực đó.</li>
+      <li>Phương Trang (FUTA) và Thành Bưởi <b>chỉ trả tại trạm</b> – khách phải ra trạm nhận; nhà xe nhỏ mặc định thả dọc đường.</li>
+      <li>Thanh Bình Xanh: giao tận nơi TP.HCM trừ Nhà Bè, Củ Chi, Bình Chánh, Quận 12; Bình Dương chỉ giao ở huyện có trạm.</li>
+      <li>Số tổng đài 1900 / số bàn hiện đầy đủ; số di động che bớt (09xx xxx 123) vì đây là bản demo.</li>
+      <li>Khu vực ghi "dự kiến" hoặc nhà xe "chưa xác minh" lấy từ nguồn công khai trên mạng, cần gọi xác nhận trước khi chốt.</li>
+    </ul>
+  </div>
+</main>
+<script src="tnx_data.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const PFX = /^(tinh|thanh pho|tp|quan|q|huyen|h|thi xa|tx|thi tran|tt|phuong|p|xa)\s+/;
+  const core = (s) => { let x = norm(s); for (let i = 0; i < 2; i++) x = x.replace(PFX, ''); return x; };
+  const PALIAS = { 'hcm': 'ho chi minh', 'sai gon': 'ho chi minh', 'tphcm': 'ho chi minh', 'hue': 'thua thien hue', 'daklak': 'dak lak', 'dac lac': 'dak lak', 'vung tau': 'ba ria vung tau', 'brvt': 'ba ria vung tau', 'thanh hoa': 'thanh hoa' };
+  const pcore = (s) => { const c = core(s).replace(/^ba ria vung tau$/, 'ba ria vung tau'); return PALIAS[c] || c; };
+  let DB = null, PROV = new Set();
+
+  function parse(addr) {
+    const segs = String(addr).split(/[,;\n]/).map(s => s.trim()).filter(Boolean);
+    let prov = '', provLabel = '', di = -1;
+    for (let i = segs.length - 1; i >= 0 && !prov; i--) { const c = pcore(segs[i]); if (PROV.has(c)) { prov = c; provLabel = segs[i]; di = i; } }
+    if (!prov) { const n = ' ' + norm(addr) + ' '; for (const p of PROV) if (n.includes(' ' + p + ' ')) { prov = p; provLabel = p; break; } }
+    const dists = segs.filter((_, i) => i !== di).map(core).filter(Boolean);
+    return { prov, provLabel, dists };
+  }
+
+  function search(addr) {
+    const P = parse(addr), out = [];
+    if (!P.prov) return { P, res: [] };
+    for (const c of DB.carriers) {
+      let tier = 0, why = [], tent = false;
+      const inProv = c.areas.filter(a => pcore(a[1]) === P.prov);
+      const hitD = inProv.filter(a => a[0] && P.dists.includes(core(a[0])));
+      const st = DB.stations.filter(s => s[0] === c.id && pcore(s[4]) === P.prov);
+      const stD = st.filter(s => P.dists.includes(core(s[3])));
+      const z = DB.zones.filter(x => x[0] === c.id && pcore(x[1]) === P.prov);
+      const zNo = z.some(x => x[3] === 'khong_giao' && P.dists.includes(core(x[2])));
+      const zAll = z.find(x => x[3] === 'giao_tan_noi' && x[2] === '*');
+      const zSt = z.find(x => x[3] === 'giao_tan_noi_neu_co_tram');
+      if (zAll && !zNo) { tier = 1; why.push('Giao tận nơi trong tỉnh'); }
+      else if (zSt && stD.length) { tier = 1; why.push('Giao tận nơi – huyện có trạm'); }
+      if (stD.length) { tier = 1; why.push('Có trạm trả hàng tại ' + stD[0][3]); }
+      if (c.mode !== 'tram' && hitD.length) { tier = 1; why.push('Đi qua ' + hitD.map(a => a[0]).join(', ')); tent = hitD.every(a => a[2]); }
+      if (!tier && (inProv.length || st.length)) { tier = 2; why.push(st.length ? st.length + ' trạm trong tỉnh' : 'Có đi ' + inProv.slice(0, 3).map(a => a[0] || a[1]).join(', ') + (inProv.length > 3 ? '…' : '')); tent = inProv.every(a => a[2]); }
+      if (zNo) why.push('Không giao tận nơi huyện này – khách ra trạm');
+      if (tier) out.push({ c, tier, why, tent, st: stD.length ? stD : st, score: (tier === 1 ? 100 : 0) - (c.unv ? 20 : 0) - (tent ? 10 : 0) + Math.min(inProv.length, 9) });
+    }
+    out.sort((a, b) => b.score - a.score || a.c.name.localeCompare(b.c.name, 'vi'));
+    return { P, res: out };
+  }
+
+  function card(r) {
+    const c = r.c;
+    const st = c.mode === 'tram' || r.st.length ? r.st.slice(0, 3).map(s => '<div class="st"><b>' + esc(s[1]) + '</b> – ' + esc(s[2]) + '</div>').join('') + (r.st.length > 3 ? '<div class="more">+ ' + (r.st.length - 3) + ' trạm khác trong tỉnh</div>' : '') : '';
+    return '<div class="card' + (r.tier === 2 ? ' t2' : '') + '"><div class="top"><div class="name">' + esc(c.name) +
+      (r.why.some(w => /Giao tận nơi/.test(w)) ? '<span class="b b-dd">Giao tận nơi</span>' : c.mode === 'tram' ? '<span class="b b-tr">Chỉ trả tại trạm</span>' : '<span class="b b-dd">Thả dọc đường</span>') +
+      (c.unv ? '<span class="b b-uv">Chưa xác minh</span>' : '') + (r.tent ? '<span class="b b-uv">Khu vực dự kiến</span>' : '') + '</div></div>' +
+      r.why.map(w => '<div class="why">✓ ' + esc(w) + '</div>').join('') + st +
+      ((c.phones || []).length || (c.pickup || []).length ? '<div class="ct">' + ((c.phones || []).length ? '<span>☎ ' + c.phones.map(esc).join(' · ') + '</span>' : '') +
+        ((c.pickup || []).length ? '<span>Gửi hàng tại Đà Lạt: ' + c.pickup.map(esc).join('; ') + '</span>' : '') + '</div>' : '') + '</div>';
+  }
+
+  function run(addr) {
+    $('q').value = addr;
+    if (!DB) return;
+    const { P, res } = search(addr), o = $('out');
+    if (!P.prov) { o.innerHTML = '<div class="verdict v-no">Chưa nhận ra tỉnh. Hãy ghi tỉnh cũ ở cuối địa chỉ, VD: "…, Quận Gò Vấp, Hồ Chí Minh".</div>'; return; }
+    const t1 = res.filter(r => r.tier === 1), t2 = res.filter(r => r.tier === 2);
+    const sure = t1.filter(r => !r.c.unv && !r.tent);
+    const v = sure.length ? '<div class="verdict v-ok">Nhận đơn được – có ' + sure.length + ' nhà xe tới đúng khu vực của khách.</div>'
+      : t1.length ? '<div class="verdict v-mid">Nhận đơn nhưng gọi nhà xe xác nhận trước – khu vực chỉ có dữ liệu dự kiến.</div>'
+      : t2.length ? '<div class="verdict v-mid">Có xe đi tỉnh này nhưng chưa chắc qua huyện của khách – hỏi khách có ra trạm/bến gần nhất được không.</div>'
+      : '<div class="verdict v-no">Chưa có nhà xe nào trong danh bạ đi tỉnh này – cân nhắc trước khi nhận đơn.</div>';
+    o.innerHTML = '<div class="det">Nhận diện: <span class="chip">' + esc(P.provLabel) + '</span>' + P.dists.map(d => '<span class="chip">' + esc(d) + '</span>').join('') + '</div>' + v +
+      (t1.length ? '<h2>Phù hợp nhất – tới đúng quận/huyện <span class="n">' + t1.length + '</span></h2>' + t1.map(card).join('') : '') +
+      (t2.length ? '<h2>Có đi tỉnh của khách <span class="n">' + t2.length + '</span></h2>' + t2.slice(0, 12).map(card).join('') + (t2.length > 12 ? '<div class="more">+ ' + (t2.length - 12) + ' nhà xe khác</div>' : '') : '');
+  }
+
+  const EX = ['Phường 14, Quận Gò Vấp, Hồ Chí Minh', 'Huyện Củ Chi, Hồ Chí Minh', 'TP Thủ Dầu Một, Bình Dương', 'Huyện Krông Pắk, Đắk Lắk', 'TX Hoài Nhơn, Bình Định', 'Quận Ninh Kiều, Cần Thơ', 'Huyện Diên Khánh, Khánh Hòa'];
+  $('ex').innerHTML = 'Thử: ' + EX.map((e, i) => '<button type="button" data-i="' + i + '">' + esc(e) + '</button>').join('');
+  $('ex').addEventListener('click', e => { const b = e.target.closest('button'); if (b) run(EX[+b.dataset.i]); });
+  $('f').addEventListener('submit', e => { e.preventDefault(); run($('q').value); });
+
+  Promise.resolve(window.TNX_DATA).then(d => {
+    DB = d;
+    d.carriers.forEach(c => c.areas.forEach(a => PROV.add(pcore(a[1]))));
+    d.stations.forEach(s => s[4] && PROV.add(pcore(s[4])));
+    PROV.delete('');
+    $('stats').innerHTML = '<span><b>' + d.carriers.length + '</b> nhà xe công khai</span><span><b>' + d.carriers.reduce((s, c) => s + c.areas.length, 0).toLocaleString('vi-VN') + '</b> khu vực đi qua</span><span><b>' + d.stations.length + '</b> trạm trả hàng</span>';
+    run(EX[0]);
+  }).catch(() => { $('stats').textContent = 'Không tải được danh bạ nhà xe.'; });
+}
+</script>
+</body>
+</html>
