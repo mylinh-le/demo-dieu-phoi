@@ -2,7 +2,27 @@
 
 Hai công cụ nội bộ cho một nhà vườn bán hoa sỉ ở Đà Lạt, gửi hàng đi khắp các tỉnh bằng xe khách. Bản trong repo này là **bản demo**, chạy ngay trên trình duyệt.
 
-**▶ Xem demo:** mở trang GitHub Pages của repo (link ở mục *About* bên phải), hoặc tải repo về rồi bấm đúp `index.html`.
+**▶ [Mở trang giới thiệu và demo](https://mylinh-le.github.io/demo-dieu-phoi/)** · [Đi hàng](https://mylinh-le.github.io/demo-dieu-phoi/app.html) · [Tìm nhà xe](https://mylinh-le.github.io/demo-dieu-phoi/timnhaxe.html)
+
+## Vai trò của tôi
+
+- Phân tích nhu cầu của điều phối, kho và sale; thiết kế quy trình từ chốt ngày nhận, cắt hoa, đóng hàng đến bàn giao nhà xe.
+- Xác định và chuẩn hóa quy tắc ngày đi, vùng giao, phân quyền và các tình huống ngoại lệ như xe trễ, đổi xe, thiếu dữ liệu.
+- Thiết kế phiếu in, kiểm thử và triển khai; phát triển mã nguồn với sự hỗ trợ của trợ lý AI (Claude).
+
+## Kết quả vận hành
+
+- **Thực tế:** đã sử dụng để điều phối **368 đơn hàng**.
+- **Thử tải:** với **700 đơn**, hệ thống vẫn hoạt động ổn định, không ghi nhận lỗi hệ thống trong quá trình thử nghiệm.
+- Số đơn và biểu đồ trong bản demo được tạo từ dữ liệu giả lập, tách biệt với số liệu vận hành thực tế trên.
+
+## Thử trong 2 phút
+
+1. Mở **Đi hàng**, chọn vai **Điều phối**; xem **Theo ngày đi** và **Lịch cắt hàng** để thấy cách gom đơn và tính lượng hoa cần chuẩn bị.
+2. Mở **Cần kiểm tra** để xem đơn thiếu dữ liệu và khách cần báo trễ; đổi sang vai **Sale** để đối chiếu quyền xem và sửa.
+3. Mở **Tìm nhà xe**, chọn một địa chỉ mẫu để xem xe được xếp hạng theo quận/huyện, trạm trả hàng và vùng giao.
+
+Có thể tải repo về rồi mở `index.html`. Tài khoản dưới đây chỉ dùng cho bản demo:
 
 | Vai trò | Tên đăng nhập / mã PIN | Làm được gì |
 |---|---|---|
@@ -53,9 +73,7 @@ Hai công cụ nội bộ cho một nhà vườn bán hoa sỉ ở Đà Lạt, g
 
 - **Bản gốc:** Google Sheets + Google Apps Script (web app). Không cần máy chủ, không tốn phí.
   - File đơn từ Pancake chỉ được đọc. Mọi điều chỉnh lưu ở tab riêng và hoàn tác được.
-  - **Kết quả vận hành:** Đã sử dụng thực tế để điều phối **368 đơn hàng**. Thử tải với **700 đơn**, hệ thống vẫn hoạt động ổn định, không ghi nhận lỗi hệ thống trong quá trình thử nghiệm.
 - **Bản demo:** chạy chính mã Apps Script đó ngay trong trình duyệt, với Google Sheet và các hàm Google được giả lập trên bộ nhớ (`engine.js`).
-- Code được viết cùng trợ lý AI (Claude). Tôi xác định yêu cầu và quy tắc nghiệp vụ, thiết kế quy trình và phiếu in, kiểm thử và triển khai.
 
 ## Các file
 
