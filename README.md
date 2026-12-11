@@ -71,7 +71,7 @@ Có thể tải repo về rồi mở `index.html`. Tài khoản dưới đây ch
 
 ## Cách xây dựng
 
-- **Bản gốc:** Google Sheets + Google Apps Script (web app). Không cần máy chủ, không tốn phí.
+- **Bản gốc:** n8n (chạy trên n8n Cloud) tự lấy đơn từ Pancake đổ về Google Sheet. Google Apps Script (web app) đọc Sheet để tính ngày đi, lịch cắt, nhà xe và in phiếu.
   - File đơn từ Pancake chỉ được đọc. Mọi điều chỉnh lưu ở tab riêng và hoàn tác được.
 - **Bản demo:** chạy chính mã Apps Script đó ngay trong trình duyệt, với Google Sheet và các hàm Google được giả lập trên bộ nhớ (`engine.js`).
 
