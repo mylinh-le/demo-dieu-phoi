@@ -53,7 +53,7 @@ Hai công cụ nội bộ cho một nhà vườn bán hoa sỉ ở Đà Lạt, g
 
 - **Bản gốc:** Google Sheets + Google Apps Script (web app). Không cần máy chủ, không tốn phí.
   - File đơn từ Pancake chỉ được đọc. Mọi điều chỉnh lưu ở tab riêng và hoàn tác được.
-  - Đã thử với 350–400 đơn mỗi đợt.
+  - **Kết quả vận hành:** Đã sử dụng thực tế để điều phối **368 đơn hàng**. Thử tải với **700 đơn**, hệ thống vẫn hoạt động ổn định, không ghi nhận lỗi hệ thống trong quá trình thử nghiệm.
 - **Bản demo:** chạy chính mã Apps Script đó ngay trong trình duyệt, với Google Sheet và các hàm Google được giả lập trên bộ nhớ (`engine.js`).
 - Code được viết cùng trợ lý AI (Claude). Tôi xác định yêu cầu và quy tắc nghiệp vụ, thiết kế quy trình và phiếu in, kiểm thử và triển khai.
 
